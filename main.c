@@ -96,10 +96,8 @@ char *text_hex(FILE *f) {
     static const char hex_digits[] = "0123456789abcdef";
     for (size_t i = 0, j = 0; i < size; i++, j+=2) {
         unsigned char letter = (unsigned char)buf[i];
-        if (letter >= 0 && letter <= 127) {
-            result[j] = hex_digits[letter >> 4];
-            result[j + 1] = hex_digits[letter & 0xF];
-        }
+        result[j] = hex_digits[letter >> 4];
+        result[j + 1] = hex_digits[letter & 0xF];
     }
     free(buf);
     result[size * 2] = '\0';
