@@ -2,11 +2,12 @@
 #include <stdlib.h>
 #include <stddef.h>
 #include <ctype.h>
+#include <string.h>
 
 long check_size(FILE *f);
 int hex_val(char a);
 char *hex_text(FILE *f);
-char *text_text(FILE *f);
+char *text_hex(FILE *f);
 int main(int argc, char **argv);
 
 long check_size(FILE *f) {
@@ -72,9 +73,43 @@ char *hex_text(FILE *f) {
     }
 
     free(buf);
+    result[size / 2] = '\0';
     return result;
 }
 
+char *text_hex(FILE *f) {
+    //1. приняла текст 2.выделила память на буфер 3.провери на валидность 4.провила сдвиги //
+    //размер текст - два хекс //
+    long size = check_size(f);
+    if (size == 0 || size == -1) return NULL;
+
+    char *buf = calloc(size, 1);
+    if (buf == NULL) return NULL;
+
+    long n = fread(buf, 1, size, f);
+    if (n != size) {free(buf); return NULL;}
+
+    //взял текст. проверил на вшивость. извлек букву. сдвинул. поставил.
+    char *result = calloc(size * 2 + 1, 1);
+    if (result == NULL) {free(buf); return NULL;}
+
+    static const char hex_digits[] = "0123456789abcdef";
+    for (size_t i = 0, j = 0; i < size; i++, j+=2) {
+        unsigned char letter = (unsigned char)buf[i];
+        if (letter >= 0 && letter <= 127) {
+            result[j] = hex_digits[letter >> 4];
+            result[j + 1] = hex_digits[letter & 0xF];
+        }
+    }
+    free(buf);
+    result[size] = '\0';
+    return result;
+}
+
+
+
+
+//переписать маин под выбор//
 int main(int argc, char **argv) {
     if (argc < 2) {
         printf("usage: %s <file>\n", argv[0]);
@@ -87,15 +122,35 @@ int main(int argc, char **argv) {
         return 1;
     }
 
-    char *res = hex_text(f);
-    fclose(f);
+    printf("1. hex_text\n2. text_hex\n");
+    int choice;
+    int n = scanf("%d", &choice);
+    if (n == 0 || n == EOF) return 0;
 
-    if (!res) {
-        printf("ERROR\n");
-        return 1;
+    switch (choice) {
+        case 1: {
+            unsigned char *res = hex_text(f);
+            if (res == NULL) return -1;
+            printf("%s", res);
+            free(res);
+            return 0;
+        }
+        /*case 2: {
+            char *res = text_hex(f);
+            if (res == NULL) return -1;
+            //printf("%s", res);//
+            for (size_t i = 0; i < ; i++) {
+                printf("%c ", res[i]);
+            }
+            free(res);
+            return 0;
+        } */
+        
+        default: {
+            printf("Bad input");
+            return 1;
+        }
+
     }
 
-    printf("%s\n", res);
-    free(res);
-    return 0;
 }
