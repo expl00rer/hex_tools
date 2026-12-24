@@ -94,7 +94,7 @@ char *text_hex(FILE *f) {
     if (result == NULL) {free(buf); return NULL;}
 
     static const char hex_digits[] = "0123456789abcdef";
-    for (size_t i = 0, j = 0; i < size; i++, j+=2) {
+    for (long i = 0, j = 0; i < size; i++, j+=2) {
         unsigned char letter = (unsigned char)buf[i];
         result[j] = hex_digits[letter >> 4];
         result[j + 1] = hex_digits[letter & 0xF];
@@ -126,7 +126,7 @@ int main(int argc, char **argv) {
     if (n == 0 || n == EOF) return 0;
 
     if (choice == 1) {
-        unsigned char *res = hex_text(f);
+        unsigned char *res = (unsigned char*)hex_text(f);
         if (res == NULL) return -1;
         printf("%s\n", res);
         free(res);
@@ -135,7 +135,7 @@ int main(int argc, char **argv) {
     }
         
     if (choice == 2) {
-        unsigned char *res = text_hex(f);
+        unsigned char *res = (unsigned char*)text_hex(f);
         if (res == NULL) return -1;
 
         for (size_t i = 0; res[i] != '\0' && res[i + 1] != '\0'; i+=2) {
