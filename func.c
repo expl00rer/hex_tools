@@ -3,6 +3,7 @@
 #include <stdio.h>
 #include <stdlib.h>
 #include <stddef.h>
+#include <stdint.h>
 #include <ctype.h>
 #include <string.h>
 
@@ -98,4 +99,50 @@ char *text_hex(FILE *f) {
     free(buf);
     result[size * 2] = '\0';
     return result;
+}
+
+unsigned char *elf_load_file(const char *path) {
+    FILE *f = fopen(path, "rb");
+    if (!f) {return NULL;}
+    unsigned char *hdr = calloc(64, 1);
+    if (!hdr) {fclose(f); return NULL;}
+    size_t n = fread(hdr, 1, 64, f);
+    if (n < 64) {fclose(f); free(hdr); return NULL;};
+    fclose(f);
+    return hdr;
+}
+
+uint16_t read_u16(const unsigned char *buf, size_t off) { 
+    return (uint16_t)buf[off]
+    | ((uint16_t)buf[off+1] << 8);
+}
+
+uint32_t read_u32(const unsigned char *buf, size_t off) {
+    return (uint32_t)buf[off]
+    | ((uint32_t)buf[off + 1] << 8)
+    | ((uint32_t)buf[off + 2] << 16)
+    | ((uint32_t)buf[off + 3] << 24);
+}
+
+uint64_t read_u64(const unsigned char *buf, size_t off) {
+    return (uint64_t)buf[off]
+    | ((uint64_t)buf[off + 1] << 8)
+    | ((uint64_t)buf[off + 2] << 16)
+    | ((uint64_t)buf[off + 3] << 24)
+    | ((uint64_t)buf[off + 4] << 32)
+    | ((uint64_t)buf[off + 5] << 40)
+    | ((uint64_t)buf[off + 6] << 48)
+    | ((uint64_t)buf[off + 7] << 56);
+}
+
+int parse_elf_header(const unsigned char *hdr, size_t len) {
+    
+    if (!(hdr(0) == 0x7f && hdr(1) == 0x45 && hdr(2) == 0x4c && hdr(3) == 0x46))
+
+
+
+
+
+
+
 }
