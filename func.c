@@ -70,7 +70,7 @@ char *hex_text(FILE *f) {
     }
 
     free(buf);
-    result[size / 2] = '\0';
+    result[j] = '\0';
     return result;
 }
 
@@ -136,13 +136,23 @@ uint64_t read_u64(const unsigned char *buf, size_t off) {
 }
 
 int parse_elf_header(const unsigned char *hdr, size_t len) {
-    
-    if (!(hdr(0) == 0x7f && hdr(1) == 0x45 && hdr(2) == 0x4c && hdr(3) == 0x46))
+    if (hdr == NULL || len < 64) return -1;
+    if (!(hdr[0] == 0x7f && hdr[1] == 0x45 && hdr[2] == 0x4c && hdr[3] == 0x46 && hdr[4] == 2 && hdr[5] == 1)) return -1;
+    return 0;
+}
 
-
-
-
-
-
-
+void print_elf_header(const unsigned char *hdr) {
+    printf("e_type: 0x%x\n", read_u16(hdr, 0x10));
+    printf("e_machine: 0x%x\n", read_u16(hdr, 0x12));
+    printf("e_version: 0x%x\n", read_u32(hdr, 0x14));
+    printf("e_entry: 0x%lx\n", read_u64(hdr, 0x18));
+    printf("e_phoff: %lu\n", read_u64(hdr, 0x20));
+    printf("e_shoff: %lu\n", read_u64(hdr, 0x28));
+    printf("e_flags: 0x%x\n", read_u32(hdr, 0x30));
+    printf("e_ehsize: %u\n", read_u16(hdr, 0x34));
+    printf("e_phentsize: %u\n", read_u16(hdr, 0x36));
+    printf("e_phnum: %u\n", read_u16(hdr, 0x38));
+    printf("e_shentsize: %u\n", read_u16(hdr, 0x3A));
+    printf("e_shnum: %u\n", read_u16(hdr, 0x3C));
+    printf("e_shstrndx: %u\n", read_u16(hdr, 0x3E));
 }
